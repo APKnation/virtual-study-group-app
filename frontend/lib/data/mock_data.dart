@@ -149,3 +149,15 @@ const weeklyHours = <String, double>{
   'Jms': 2.5,
   'Jpl': 1,
 };
+
+List<Goal> seedGoals() => [
+  Goal('Kumaliza marudio ya normalization', 'Database Systems'),
+  Goal('Kufanya past paper moja', 'Computer Networks'),
+];
+
+List<AppNotice> seedNotices() => [
+  AppNotice('Kipindi kesho', 'Database Wizards: Marudio ya SQL Joins.', 'Leo'),
+  AppNotice('Ujumbe mpya', 'Juma ameandika kwenye Database Wizards.', 'Jana'),
+];
+
+const sampleMembers = ['Asha', 'Juma', 'Neema', 'Ali', 'Rehema'];

@@ -54,10 +54,10 @@ class GroupDetailScreen extends StatelessWidget {
     final sessions = state.sessions
         .where((s) => s.groupId == group.id)
         .toList();
-    final files = resources.where((r) => r.course == group.course).toList();
+    final files = state.library.where((r) => r.course == group.course).toList();
 
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(group.name),
@@ -67,6 +67,7 @@ class GroupDetailScreen extends StatelessWidget {
                     Tab(text: 'Majadiliano'),
                     Tab(text: 'Notes'),
                     Tab(text: 'Vipindi'),
+                    Tab(text: 'Wanachama'),
                   ],
                 )
               : null,
@@ -124,6 +125,34 @@ class GroupDetailScreen extends StatelessWidget {
                               Muted('${formatWhen(s.when)} · ${s.mode}'),
                             ],
                           ),
+                        ),
+                    ],
+                  ),
+                  PageBody(
+                    children: [
+                      for (final (i, name) in [
+                        '${state.user!.name} (wewe)',
+                        ...sampleMembers.take(group.members - 1),
+                      ].indexed)
+                        Panel(
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                backgroundColor: accentAt(i)
+                                    .withValues(alpha: 0.15),
+                                foregroundColor: Tw.slate900,
+                                child: Text(
+                                  name.characters.first.toUpperCase(),
+                                ),
+                              ),
+                              const SizedBox(width: Tw.s3),
+                              Expanded(child: Text(name)),
+                            ],
+                          ),
+                        ),
+                      if (group.members > sampleMembers.length + 1)
+                        Muted(
+                          'Na wengine ${group.members - sampleMembers.length - 1} (data ya mfano)',
                         ),
                     ],
                   ),

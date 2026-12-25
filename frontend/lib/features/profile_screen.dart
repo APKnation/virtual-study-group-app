@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/tokens.dart';
 import '../data/app_state.dart';
 import '../widgets/common.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -39,6 +40,12 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ),
+        FilledButton.icon(
+          onPressed: () => openPage(context, const EditProfileScreen()),
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text('Hariri wasifu'),
+        ),
+        const SizedBox(height: Tw.s2),
         OutlinedButton.icon(
           onPressed: state.signOut,
           icon: const Icon(Icons.logout),

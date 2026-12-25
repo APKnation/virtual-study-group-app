@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
-import '../data/mock_data.dart';
+import '../data/app_state.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
+import 'share_resource_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -19,7 +20,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final q = _query.toLowerCase();
-    final results = resources
+    final results = AppScope.of(context).library
         .where(
           (r) =>
               (_kind == null || r.kind == _kind) &&
@@ -29,6 +30,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
     return PageBody(
       children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton.icon(
+            onPressed: () => openPage(context, const ShareResourceScreen()),
+            icon: const Icon(Icons.upload_file_outlined),
+            label: const Text('Shiriki notes'),
+          ),
+        ),
+        const SizedBox(height: Tw.s3),
         TextField(
           onChanged: (v) => setState(() => _query = v),
           decoration: const InputDecoration(
@@ -91,7 +101,7 @@ class ResourceTile extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               Muted(
-                '${resource.kind.label} · ${resource.course} · Kurasa ${resource.pages} · ${resource.author}',
+                '${resource.kind.label} · ${resource.course}${resource.pages > 0 ? ' · Kurasa ${resource.pages}' : ''} · ${resource.author}',
               ),
             ],
           ),

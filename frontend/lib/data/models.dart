@@ -93,3 +93,19 @@ class Quiz {
   final String course;
   final List<Question> questions;
 }
+
+/// Lengo binafsi la kitaaluma.
+class Goal {
+  Goal(this.title, this.subject, {this.done = false});
+  final String title;
+  final String subject;
+  bool done;
+}
+
+class AppNotice {
+  AppNotice(this.title, this.body, this.time);
+  final String title;
+  final String body;
+  final String time;
+  bool read = false;
+}

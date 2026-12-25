@@ -1,13 +1,19 @@
 # Soma Pamoja: frontend (Flutter)
 
-## Kuendesha
+## Kuendesha (Web na Android)
 ```bash
 cd frontend
-flutter create . --platforms=android,web   # mara moja tu: huongeza folder za android/ na web/
-flutter pub get
-flutter run -d chrome                      # au simu iliyounganishwa
-flutter test
+bash setup.sh           # mara moja: huunda android/ na web/, kisha hukagua na ku-test
+flutter run -d chrome   # Web
+flutter run             # Android (simu au emulator)
 ```
+
+## Kutoa toleo la kusambaza
+```bash
+flutter build web --release   # matokeo: build/web/
+flutter build apk --release   # matokeo: build/app/outputs/flutter-apk/app-release.apk
+```
+APK hii husainiwa kwa debug key: inafaa kwa majaribio tu. Kabla ya Play Store weka signing key yako.
 
 ## Muundo
 ```

@@ -26,11 +26,21 @@ ThemeData buildTheme() {
     scaffoldBackgroundColor: Tw.slate50,
     dividerTheme: const DividerThemeData(color: Tw.slate200, space: 1),
     appBarTheme: const AppBarTheme(
-      backgroundColor: Tw.white,
-      foregroundColor: Tw.slate900,
+      backgroundColor: Tw.blue700,
+      foregroundColor: Tw.white,
       elevation: 0,
       scrolledUnderElevation: 0,
-      shape: Border(bottom: BorderSide(color: Tw.slate200)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(Tw.roundedXl),
+        ),
+      ),
+    ),
+    tabBarTheme: const TabBarThemeData(
+      labelColor: Tw.white,
+      unselectedLabelColor: Tw.blue100,
+      indicatorColor: Tw.white,
+      dividerColor: Colors.transparent,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -48,8 +58,8 @@ ThemeData buildTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Tw.white,
-      border: border(Tw.slate200),
-      enabledBorder: border(Tw.slate200),
+      border: border(Tw.slate100),
+      enabledBorder: border(Tw.slate100),
       focusedBorder: border(Tw.blue600, 2),
     ),
     chipTheme: ChipThemeData(
@@ -60,7 +70,7 @@ ThemeData buildTheme() {
     ),
     navigationBarTheme: const NavigationBarThemeData(
       backgroundColor: Tw.white,
-      indicatorColor: Tw.blue100,
+      indicatorColor: Tw.blue50,
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );

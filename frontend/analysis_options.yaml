@@ -4,6 +4,10 @@ analyzer:
   errors:
     # Flutter 3.47+ inashauri kuhamia package:material_ui. Itahamishwa baadaye.
     deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+    - web/**
 
 linter:
   rules:

@@ -4,7 +4,15 @@ import '../core/tokens.dart';
 
 /// Ukurasa unaosogea wenye upana wa juu uliodhibitiwa.
 class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.children, this.maxWidth = 1040});
+  const PageBody({
+    super.key,
+    required this.children,
+    this.header,
+    this.maxWidth = 1040,
+  });
+
+  /// Sehemu ya juu inayosogea pamoja na ukurasa, upana wote.
+  final Widget? header;
   final List<Widget> children;
   final double maxWidth;
 
@@ -15,16 +23,29 @@ class PageBody extends StatelessWidget {
         final side = box.maxWidth > maxWidth + Tw.s8
             ? (box.maxWidth - maxWidth) / 2
             : Tw.s4;
+        final list = EdgeInsets.fromLTRB(side, Tw.s6, side, Tw.s8);
+        if (header == null) {
+          return ListView(padding: list, children: children);
+        }
         return ListView(
-          padding: EdgeInsets.fromLTRB(side, Tw.s6, side, Tw.s8),
-          children: children,
+          padding: EdgeInsets.zero,
+          children: [
+            header!,
+            Padding(
+              padding: list,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+          ],
         );
       },
     );
   }
 }
 
-/// Sanduku lenye mpaka (bila kivuli); hubadilika ukipitisha mouse.
+/// Kadi nyeupe yenye kivuli laini; mpaka huonekana ukipitisha mouse.
 class Panel extends StatefulWidget {
   const Panel({super.key, required this.child, this.onTap});
   final Widget child;
@@ -47,6 +68,7 @@ class _PanelState extends State<Panel> {
         decoration: BoxDecoration(
           color: Tw.white,
           borderRadius: radius,
+          boxShadow: Tw.shadow,
           border: Border.all(color: _active ? Tw.blue600 : Tw.slate200),
         ),
         child: Material(
@@ -146,3 +168,78 @@ String formatWhen(DateTime d) {
   String two(int n) => n.toString().padLeft(2, '0');
   return '${days[d.weekday - 1]} ${d.day}/${d.month}, ${two(d.hour)}:${two(d.minute)}';
 }
+
+/// Mduara wa maendeleo wenye asilimia katikati.
+class ProgressRing extends StatelessWidget {
+  const ProgressRing(
+    this.value, {
+    super.key,
+    required this.color,
+    this.size = 52,
+  });
+  final double value;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Asilimia ${(value * 100).round()}',
+    excludeSemantics: true,
+    child: SizedBox.square(
+      dimension: size,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: value),
+        duration: motion(context, 800),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, _) => Stack(
+          fit: StackFit.expand,
+          children: [
+            CircularProgressIndicator(
+              value: v,
+              strokeWidth: size / 11,
+              strokeCap: StrokeCap.round,
+              color: color,
+              backgroundColor: color.withValues(alpha: 0.15),
+            ),
+            Center(
+              child: Text(
+                '${(v * 100).round()}%',
+                style: TextStyle(
+                  fontSize: size / 4.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Icon ndani ya kisanduku chenye rangi hafifu.
+class IconBadge extends StatelessWidget {
+  const IconBadge(this.icon, this.color, {super.key});
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(Tw.s3),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(Tw.rounded),
+    ),
+    child: Icon(icon, color: color, size: 24),
+  );
+}
+
+/// Rangi ya kila somo/quiz kwa mpangilio.
+Color accentAt(int i) =>
+    const [Tw.blue600, Tw.coral, Tw.green, Tw.purple][i % 4];
+
+void openPage(BuildContext context, Widget page) =>
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+
+String? requiredField(String? v) =>
+    (v?.trim().isEmpty ?? true) ? 'Sehemu hii inahitajika' : null;

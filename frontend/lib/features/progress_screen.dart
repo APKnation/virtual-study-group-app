@@ -54,22 +54,27 @@ class ProgressScreen extends StatelessWidget {
           ),
         ),
         const SectionTitle('Alama za majaribio'),
-        for (final quiz in quizzes)
+        for (final (i, quiz) in quizzes.indexed)
           Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(
-                  quiz.title,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        quiz.title,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Muted(
+                        scores.containsKey(quiz.title)
+                            ? 'Alama bora'
+                            : 'Bado hujafanya',
+                      ),
+                    ],
+                  ),
                 ),
-                Muted(
-                  scores.containsKey(quiz.title)
-                      ? '${(scores[quiz.title]! * 100).round()}%'
-                      : 'Bado hujafanya',
-                ),
-                const SizedBox(height: Tw.s2),
-                ProgressLine(scores[quiz.title] ?? 0, label: quiz.title),
+                ProgressRing(scores[quiz.title] ?? 0, color: accentAt(i)),
               ],
             ),
           ),

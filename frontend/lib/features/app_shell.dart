@@ -88,7 +88,8 @@ class _AppShellState extends State<AppShell> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(pages[_index].label)),
+      // Mwanzo una header yake kubwa ya bluu.
+      appBar: _index == 0 ? null : AppBar(title: Text(pages[_index].label)),
       body: wide
           ? Row(
               children: [
@@ -100,7 +101,7 @@ class _AppShellState extends State<AppShell> {
                       child: IntrinsicHeight(
                         child: NavigationRail(
                           backgroundColor: Tw.white,
-                          indicatorColor: Tw.blue100,
+                          indicatorColor: Tw.blue50,
                           extended: width >= Tw.lg,
                           labelType: width >= Tw.lg
                               ? null

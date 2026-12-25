@@ -9,6 +9,12 @@ class AppState extends ChangeNotifier {
   final List<StudyGroup> groups = seedGroups();
   final List<StudySession> sessions = seedSessions();
 
+  final List<Resource> library = [...resources];
+  final List<Goal> goals = seedGoals();
+  final List<AppNotice> notices = seedNotices();
+
+  int get unread => notices.where((n) => !n.read).length;
+
   /// Alama bora ya kila quiz (0..1), kwa jina la quiz.
   final Map<String, double> scores = {};
 
@@ -27,6 +33,38 @@ class AppState extends ChangeNotifier {
 
   void signOut() {
     user = null;
+    notifyListeners();
+  }
+
+  void updateProfile(Student student) {
+    user = student;
+    notifyListeners();
+  }
+
+  void addResource(Resource resource) {
+    library.insert(0, resource);
+    notifyListeners();
+  }
+
+  void addGoal(String title, String subject) {
+    goals.add(Goal(title, subject));
+    notifyListeners();
+  }
+
+  void setGoalDone(Goal goal, bool done) {
+    goal.done = done;
+    notifyListeners();
+  }
+
+  void removeGoal(Goal goal) {
+    goals.remove(goal);
+    notifyListeners();
+  }
+
+  void markAllRead() {
+    for (final n in notices) {
+      n.read = true;
+    }
     notifyListeners();
   }
 
