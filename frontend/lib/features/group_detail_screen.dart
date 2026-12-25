@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+
+import '../core/tokens.dart';
+import '../data/app_state.dart';
+import '../data/mock_data.dart';
+import '../data/models.dart';
+import '../widgets/chat.dart';
+import '../widgets/common.dart';
+import 'library_screen.dart';
+
+void openGroup(BuildContext context, StudyGroup group) => Navigator.push(
+  context,
+  MaterialPageRoute<void>(builder: (_) => GroupDetailScreen(group)),
+);
+
+class GroupDetailScreen extends StatelessWidget {
+  const GroupDetailScreen(this.group, {super.key});
+  final StudyGroup group;
+
+  Future<void> _schedule(BuildContext context) async {
+    final state = AppScope.of(context);
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: now.add(const Duration(days: 1)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 180)),
+    );
+    if (date == null || !context.mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 18, minute: 0),
+    );
+    if (time == null || !context.mounted) return;
+    final when = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
+    if (when.isBefore(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Chagua muda ambao haujapita.')),
+      );
+      return;
+    }
+    state.addSession(group, 'Kipindi: ${group.course}', when);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final sessions = state.sessions
+        .where((s) => s.groupId == group.id)
+        .toList();
+    final files = resources.where((r) => r.course == group.course).toList();
+
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(group.name),
+          bottom: group.joined
+              ? const TabBar(
+                  tabs: [
+                    Tab(text: 'Majadiliano'),
+                    Tab(text: 'Notes'),
+                    Tab(text: 'Vipindi'),
+                  ],
+                )
+              : null,
+        ),
+        body: !group.joined
+            ? PageBody(
+                children: [
+                  Text(group.goal),
+                  Muted('${group.course} · Wanachama ${group.members}'),
+                  const SizedBox(height: Tw.s4),
+                  FilledButton(
+                    onPressed: () => state.toggleJoin(group),
+                    child: const Text('Jiunge ili uone majadiliano'),
+                  ),
+                ],
+              )
+            : TabBarView(
+                children: [
+                  ChatView(
+                    messages: group.messages,
+                    hint: 'Andika ujumbe',
+                    empty: 'Anzisha mjadala wa kwanza.',
+                    onSend: (text) => state.sendMessage(group, text),
+                  ),
+                  PageBody(
+                    children: [
+                      if (files.isEmpty) const EmptyState('Hakuna notes bado.'),
+                      for (final r in files) ResourceTile(r),
+                    ],
+                  ),
+                  PageBody(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilledButton.icon(
+                          onPressed: () => _schedule(context),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Panga kipindi'),
+                        ),
+                      ),
+                      const SizedBox(height: Tw.s3),
+                      if (sessions.isEmpty)
+                        const EmptyState('Hakuna kipindi kilichopangwa.'),
+                      for (final s in sessions)
+                        Panel(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s.title,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Muted('${formatWhen(s.when)} · ${s.mode}'),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}

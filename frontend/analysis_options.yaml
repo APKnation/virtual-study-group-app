@@ -1,0 +1,12 @@
+analyzer:
+  language:
+    strict-casts: true
+  errors:
+    # Flutter 3.47+ inashauri kuhamia package:material_ui. Itahamishwa baadaye.
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    - prefer_const_constructors
+    - prefer_final_locals
+    - use_build_context_synchronously

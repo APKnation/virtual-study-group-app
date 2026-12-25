@@ -1,0 +1,18 @@
+name: study_group_app
+description: Mfumo wa vikundi vya kujifunza kwa wanafunzi wa vyuo na VETA Tanzania (frontend).
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
