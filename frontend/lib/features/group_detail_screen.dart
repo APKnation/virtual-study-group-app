@@ -4,9 +4,11 @@ import '../core/tokens.dart';
 import '../data/app_state.dart';
 import '../data/mock_data.dart';
 import '../data/models.dart';
+import '../widgets/attachments.dart';
 import '../widgets/chat.dart';
 import '../widgets/common.dart';
 import 'library_screen.dart';
+import 'verification_screen.dart';
 
 void openGroup(BuildContext context, StudyGroup group) => Navigator.push(
   context,
@@ -79,7 +81,9 @@ class GroupDetailScreen extends StatelessWidget {
                   Muted('${group.course} · Wanachama ${group.members}'),
                   const SizedBox(height: Tw.s4),
                   FilledButton(
-                    onPressed: () => state.toggleJoin(group),
+                    onPressed: () {
+                      if (ensureVerified(context)) state.toggleJoin(group);
+                    },
                     child: const Text('Jiunge ili uone majadiliano'),
                   ),
                 ],
@@ -90,7 +94,16 @@ class GroupDetailScreen extends StatelessWidget {
                     messages: group.messages,
                     hint: 'Andika ujumbe',
                     empty: 'Anzisha mjadala wa kwanza.',
+                    footer: state.verified
+                        ? null
+                        : const VerifyPrompt(
+                            'Thibitisha uanafunzi ili uandike au utume faili.',
+                          ),
                     onSend: (text) => state.sendMessage(group, text),
+                    onAttach: () async {
+                      final files = await pickAttachments(context);
+                      if (files.isNotEmpty) state.sendFiles(group, files);
+                    },
                   ),
                   PageBody(
                     children: [
@@ -103,7 +116,9 @@ class GroupDetailScreen extends StatelessWidget {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: FilledButton.icon(
-                          onPressed: () => _schedule(context),
+                          onPressed: () {
+                            if (ensureVerified(context)) _schedule(context);
+                          },
                           icon: const Icon(Icons.add),
                           label: const Text('Panga kipindi'),
                         ),

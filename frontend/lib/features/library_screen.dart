@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../core/tokens.dart';
 import '../data/app_state.dart';
 import '../data/models.dart';
+import '../widgets/attachments.dart';
 import '../widgets/common.dart';
 import 'share_resource_screen.dart';
+import 'verification_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -33,7 +35,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton.icon(
-            onPressed: () => openPage(context, const ShareResourceScreen()),
+            onPressed: () {
+              if (ensureVerified(context))
+                openPage(context, const ShareResourceScreen());
+            },
             icon: const Icon(Icons.upload_file_outlined),
             label: const Text('Shiriki notes'),
           ),
@@ -78,11 +83,26 @@ class ResourceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Panel(
-    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Kufungua faili kutawezeshwa backend ikiunganishwa.'),
-      ),
-    ),
+    onTap: () {
+      if (resource.files.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Hii ni data ya mfano, haina faili.')),
+        );
+        return;
+      }
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (_) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(Tw.s4),
+            children: [for (final f in resource.files) AttachmentTile(f)],
+          ),
+        ),
+      );
+    },
     child: Row(
       children: [
         Icon(

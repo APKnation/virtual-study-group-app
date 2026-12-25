@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../core/tokens.dart';
 import '../data/app_state.dart';
 import '../widgets/common.dart';
+import 'activity_screen.dart';
 import 'edit_profile_screen.dart';
+import 'verification_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -17,6 +19,9 @@ class ProfileScreen extends StatelessWidget {
       'Aina ya taasisi': user.type.label,
       'Taasisi': user.institution,
       'Programu': user.programme,
+      'Mwaka': 'Mwaka ${user.year}',
+      'Namba ya usajili': user.regNumber,
+      'Hali': user.status.label,
       'Vikundi': '${state.myGroups.length}',
     };
 
@@ -37,6 +42,30 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+            ],
+          ),
+        ),
+        if (!user.verified)
+          const VerifyPrompt('Thibitisha uanafunzi ili uweze kushiriki.'),
+        Panel(
+          onTap: () => openPage(context, const ActivityScreen()),
+          child: Row(
+            children: [
+              const IconBadge(Icons.history, Tw.purple),
+              const SizedBox(width: Tw.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Historia yangu',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    Muted('Vitendo ${state.activities.length}'),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: Tw.slate400),
             ],
           ),
         ),

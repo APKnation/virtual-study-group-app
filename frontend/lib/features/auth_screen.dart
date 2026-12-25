@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/tokens.dart';
 import '../data/app_state.dart';
 import '../data/models.dart';
+import '../widgets/common.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -19,12 +20,21 @@ class _AuthScreenState extends State<AuthScreen> {
   final _institution = TextEditingController();
   final _programme = TextEditingController();
   InstitutionType _type = InstitutionType.university;
+  final _regNumber = TextEditingController();
+  int _year = 1;
   bool _register = false;
   bool _hide = true;
 
   @override
   void dispose() {
-    for (final c in [_name, _email, _password, _institution, _programme]) {
+    for (final c in [
+      _name,
+      _email,
+      _password,
+      _institution,
+      _programme,
+      _regNumber,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -39,6 +49,8 @@ class _AuthScreenState extends State<AuthScreen> {
         institution: _register ? _institution.text.trim() : 'UDOM',
         type: _register ? _type : InstitutionType.university,
         programme: _register ? _programme.text.trim() : 'BSc Computer Science',
+        year: _register ? _year : 2,
+        regNumber: _register ? _regNumber.text.trim() : 'DEMO-001',
       ),
     );
   }
@@ -136,6 +148,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     _field(_institution, 'Jina la taasisi'),
                     _field(_programme, 'Programu ya masomo'),
+                    YearField(value: _year, onChanged: (y) => _year = y),
+                    _field(_regNumber, 'Namba ya usajili wa chuo'),
                   ],
                   const SizedBox(height: Tw.s2),
                   FilledButton(

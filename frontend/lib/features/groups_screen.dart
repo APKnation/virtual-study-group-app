@@ -5,6 +5,7 @@ import '../data/app_state.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
 import 'group_detail_screen.dart';
+import 'verification_screen.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({super.key});
@@ -61,13 +62,15 @@ class _GroupsScreenState extends State<GroupsScreen> {
         SectionTitle(
           'Vikundi (${results.length})',
           action: FilledButton.icon(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              showDragHandle: true,
-              constraints: const BoxConstraints(maxWidth: 560),
-              builder: (_) => const _CreateGroupForm(),
-            ),
+            onPressed: () => !ensureVerified(context)
+                ? null
+                : showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    builder: (_) => const _CreateGroupForm(),
+                  ),
             icon: const Icon(Icons.add),
             label: const Text('Unda'),
           ),
@@ -96,7 +99,9 @@ class _GroupsScreenState extends State<GroupsScreen> {
                             child: const Text('Ondoka'),
                           )
                         : FilledButton(
-                            onPressed: () => state.toggleJoin(g),
+                            onPressed: () {
+                              if (ensureVerified(context)) state.toggleJoin(g);
+                            },
                             child: const Text('Jiunge'),
                           ),
                   ],

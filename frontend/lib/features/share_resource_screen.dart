@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/tokens.dart';
 import '../data/app_state.dart';
 import '../data/models.dart';
+import '../widgets/attachments.dart';
 import '../widgets/common.dart';
 
 class ShareResourceScreen extends StatefulWidget {
@@ -16,6 +17,7 @@ class _ShareResourceScreenState extends State<ShareResourceScreen> {
   final _form = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _course = TextEditingController();
+  final _files = <Attachment>[];
   ResourceKind _kind = ResourceKind.notes;
 
   @override
@@ -25,8 +27,19 @@ class _ShareResourceScreenState extends State<ShareResourceScreen> {
     super.dispose();
   }
 
+  Future<void> _pick() async {
+    final picked = await pickAttachments(context);
+    if (mounted) setState(() => _files.addAll(picked));
+  }
+
   void _save() {
     if (!_form.currentState!.validate()) return;
+    if (_files.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Chagua angalau faili moja.')),
+      );
+      return;
+    }
     final state = AppScope.of(context);
     state.addResource(
       Resource(
@@ -35,6 +48,7 @@ class _ShareResourceScreenState extends State<ShareResourceScreen> {
         _kind,
         state.user!.name,
         0,
+        files: List.of(_files),
       ),
     );
     Navigator.pop(context);
@@ -75,8 +89,18 @@ class _ShareResourceScreenState extends State<ShareResourceScreen> {
                 ],
               ),
               const SizedBox(height: Tw.s3),
+              OutlinedButton.icon(
+                onPressed: _pick,
+                icon: const Icon(Icons.attach_file),
+                label: const Text('Ongeza picha au faili'),
+              ),
+              for (final f in _files)
+                AttachmentTile(
+                  f,
+                  onRemove: () => setState(() => _files.remove(f)),
+                ),
               const Muted(
-                'Kuchagua na kupakia faili kutaongezwa pamoja na backend.',
+                'Mwisho MB 20 kwa faili. Faili hazitumwi kwenye server bado.',
               ),
               const SizedBox(height: Tw.s4),
               FilledButton(

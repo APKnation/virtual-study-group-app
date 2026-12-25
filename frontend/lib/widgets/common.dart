@@ -243,3 +243,23 @@ void openPage(BuildContext context, Widget page) =>
 
 String? requiredField(String? v) =>
     (v?.trim().isEmpty ?? true) ? 'Sehemu hii inahitajika' : null;
+
+class YearField extends StatelessWidget {
+  const YearField({super.key, required this.value, required this.onChanged});
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Tw.s3),
+    child: DropdownButtonFormField<int>(
+      initialValue: value,
+      decoration: const InputDecoration(labelText: 'Mwaka wa masomo'),
+      items: [
+        for (var y = 1; y <= 5; y++)
+          DropdownMenuItem(value: y, child: Text('Mwaka $y')),
+      ],
+      onChanged: (y) => onChanged(y!),
+    ),
+  );
+}

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
 import '../data/models.dart';
+import 'attachments.dart';
 import 'common.dart';
 
 /// Chat inayotumiwa na vikundi pamoja na msaidizi.
@@ -12,7 +13,15 @@ class ChatView extends StatefulWidget {
     required this.onSend,
     required this.hint,
     required this.empty,
+    this.onAttach,
+    this.footer,
   });
+
+  /// Ikiwepo, inachukua nafasi ya sehemu ya kuandika.
+  final Widget? footer;
+
+  /// Ikiwepo, kitufe cha kuambatisha faili huonekana.
+  final VoidCallback? onAttach;
   final List<Message> messages;
   final ValueChanged<String> onSend;
   final String hint;
@@ -56,35 +65,42 @@ class _ChatViewState extends State<ChatView> {
                 ),
         ),
         const Divider(),
-        ColoredBox(
-          color: Tw.white,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(Tw.s3),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _input,
-                      minLines: 1,
-                      maxLines: 4,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      decoration: InputDecoration(hintText: widget.hint),
-                    ),
+        widget.footer ??
+            ColoredBox(
+              color: Tw.white,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(Tw.s3),
+                  child: Row(
+                    children: [
+                      if (widget.onAttach != null)
+                        IconButton(
+                          tooltip: 'Ambatisha faili',
+                          onPressed: widget.onAttach,
+                          icon: const Icon(Icons.attach_file),
+                        ),
+                      Expanded(
+                        child: TextField(
+                          controller: _input,
+                          minLines: 1,
+                          maxLines: 4,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _send(),
+                          decoration: InputDecoration(hintText: widget.hint),
+                        ),
+                      ),
+                      const SizedBox(width: Tw.s2),
+                      IconButton.filled(
+                        tooltip: 'Tuma',
+                        onPressed: _send,
+                        icon: const Icon(Icons.send),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: Tw.s2),
-                  IconButton.filled(
-                    tooltip: 'Tuma',
-                    onPressed: _send,
-                    icon: const Icon(Icons.send),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
-        ),
       ],
     );
   }
@@ -117,8 +133,12 @@ class _Bubble extends StatelessWidget {
               color: Tw.blue700,
             ),
           ),
+          if (message.authorInfo != null) Muted(message.authorInfo!),
           const SizedBox(height: Tw.s1),
-          Text(message.text),
+          if (message.file != null)
+            AttachmentTile(message.file!)
+          else
+            Text(message.text),
           const SizedBox(height: Tw.s1),
           Muted(message.time),
         ],

@@ -17,6 +17,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _name = TextEditingController();
   final _institution = TextEditingController();
   final _programme = TextEditingController();
+  final _regNumber = TextEditingController();
+  int _year = 1;
   InstitutionType? _type;
 
   @override
@@ -27,6 +29,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _name.text = user.name;
     _institution.text = user.institution;
     _programme.text = user.programme;
+    _regNumber.text = user.regNumber;
+    _year = user.year;
     _type = user.type;
   }
 
@@ -35,17 +39,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _name.dispose();
     _institution.dispose();
     _programme.dispose();
+    _regNumber.dispose();
     super.dispose();
   }
 
   void _save() {
     if (!_form.currentState!.validate()) return;
-    AppScope.of(context).updateProfile(
+    final state = AppScope.of(context);
+    final old = state.user!;
+    // Kubadilisha taarifa za chuo kunafuta uthibitisho; jina pia.
+    final unchanged =
+        old.name == _name.text.trim() &&
+        old.institution == _institution.text.trim() &&
+        old.type == _type &&
+        old.programme == _programme.text.trim() &&
+        old.year == _year &&
+        old.regNumber == _regNumber.text.trim();
+    state.updateProfile(
       Student(
         name: _name.text.trim(),
         institution: _institution.text.trim(),
         type: _type!,
         programme: _programme.text.trim(),
+        year: _year,
+        regNumber: _regNumber.text.trim(),
+        status: unchanged ? old.status : VerificationStatus.unverified,
       ),
     );
     Navigator.pop(context);
@@ -88,6 +106,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               _field(_institution, 'Jina la taasisi'),
               _field(_programme, 'Programu ya masomo'),
+              YearField(value: _year, onChanged: (y) => _year = y),
+              _field(_regNumber, 'Namba ya usajili wa chuo'),
+              const Padding(
+                padding: EdgeInsets.only(bottom: Tw.s3),
+                child: Muted(
+                  'Ukibadilisha taarifa hizi utahitaji kuthibitisha tena.',
+                ),
+              ),
               FilledButton(onPressed: _save, child: const Text('Hifadhi')),
             ],
           ),

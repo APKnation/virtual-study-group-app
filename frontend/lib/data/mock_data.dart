@@ -17,11 +17,13 @@ List<StudyGroup> seedGroups() => [
         'Asha',
         'Nani anaweza kueleza tofauti ya 2NF na 3NF?',
         '09:12',
+        authorInfo: 'UDOM · BSc Computer Science · Mwaka 2',
       ),
       const Message(
         'Juma',
         '3NF inaondoa transitive dependency. Nitaweka notes.',
         '09:15',
+        authorInfo: 'UDOM · BSc Information Systems · Mwaka 3',
       ),
     ],
   ),

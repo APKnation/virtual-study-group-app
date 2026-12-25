@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 enum InstitutionType {
   university('Chuo Kikuu'),
   college('Chuo cha Kati'),
@@ -8,17 +10,55 @@ enum InstitutionType {
   final String label;
 }
 
+enum VerificationStatus {
+  unverified('Haijathibitishwa'),
+  pending('Inasubiri uhakiki'),
+  verified('Mwanachuo aliyethibitishwa');
+
+  const VerificationStatus(this.label);
+  final String label;
+}
+
 class Student {
   const Student({
     required this.name,
     required this.institution,
     required this.type,
     required this.programme,
+    required this.year,
+    required this.regNumber,
+    this.status = VerificationStatus.unverified,
   });
   final String name;
   final String institution;
   final InstitutionType type;
   final String programme;
+  final int year;
+  final String regNumber;
+  final VerificationStatus status;
+
+  bool get verified => status == VerificationStatus.verified;
+
+  /// Utambulisho mfupi unaoonekana kwa wengine (bila namba ya usajili).
+  String get summary => '$institution · $programme · Mwaka $year';
+
+  Student withStatus(VerificationStatus status) => Student(
+    name: name,
+    institution: institution,
+    type: type,
+    programme: programme,
+    year: year,
+    regNumber: regNumber,
+    status: status,
+  );
+}
+
+/// Rekodi ya kitu alichofanya mtumiaji. Backend ndiyo itaweka muda rasmi.
+class Activity {
+  const Activity(this.action, this.detail, this.at);
+  final String action;
+  final String detail;
+  final DateTime at;
 }
 
 class StudyGroup {
@@ -46,11 +86,20 @@ class StudyGroup {
 }
 
 class Message {
-  const Message(this.author, this.text, this.time, {this.mine = false});
+  const Message(
+    this.author,
+    this.text,
+    this.time, {
+    this.mine = false,
+    this.file,
+    this.authorInfo,
+  });
   final String author;
   final String text;
   final String time;
   final bool mine;
+  final Attachment? file;
+  final String? authorInfo;
 }
 
 class StudySession {
@@ -71,12 +120,20 @@ enum ResourceKind {
 }
 
 class Resource {
-  const Resource(this.title, this.course, this.kind, this.author, this.pages);
+  const Resource(
+    this.title,
+    this.course,
+    this.kind,
+    this.author,
+    this.pages, {
+    this.files = const [],
+  });
   final String title;
   final String course;
   final ResourceKind kind;
   final String author;
   final int pages;
+  final List<Attachment> files;
 }
 
 class Question {
@@ -108,4 +165,12 @@ class AppNotice {
   final String body;
   final String time;
   bool read = false;
+}
+
+/// Faili lililochaguliwa (linakaa kwenye memory hadi backend iwepo).
+class Attachment {
+  const Attachment(this.name, this.bytes);
+  final String name;
+  final Uint8List bytes;
+  String get extension => name.split('.').last.toLowerCase();
 }
